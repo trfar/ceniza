@@ -1,0 +1,241 @@
+*ceniza.txt*                   A flat-black, charcoal colorscheme for Neovim
+
+                       flat black, natural charcoal
+                    five muted accents, one neutral ground
+
+==============================================================================
+CONTENTS                                                     *ceniza-contents*
+
+  1. Introduction ............................. |ceniza-introduction|
+  2. Requirements ............................. |ceniza-requirements|
+  3. Installation ............................. |ceniza-installation|
+  4. Configuration ............................ |ceniza-configuration|
+  5. Commands ................................. |ceniza-commands|
+  6. Depths ................................... |ceniza-depths|
+  7. Palette .................................. |ceniza-palette|
+  8. Roles .................................... |ceniza-roles|
+  9. Theodore ................................. |ceniza-theodore|
+ 10. Lualine .................................. |ceniza-lualine|
+ 11. Extending ................................ |ceniza-extending|
+ 12. Tests .................................... |ceniza-tests|
+
+==============================================================================
+1. INTRODUCTION                                          *ceniza-introduction*
+
+Ceniza is a dark colorscheme for Neovim. Dark only, on purpose.
+
+The ground is charcoal with a whisper of warmth (hue ~60°, chroma
+under 0.016), the way ChatGPT and OpenWebUI sit in dark mode once you
+stop squinting at the greys. The five accents carry a little more
+chroma than a grey-on-grey theme would (0.048 to 0.098) and
+diagnostics are a separate, higher-chroma family, so an error never
+wears the same muted red as a keyword.
+
+Neovim is the only editor surface, plus one Theodore theme generated
+from the same palette. Nothing else is generated: no terminal themes,
+no landing page.
+
+==============================================================================
+2. REQUIREMENTS                                          *ceniza-requirements*
+
+  - Neovim 0.9 or newer for lazy.nvim, 0.12 or newer for |vim.pack|.
+  - 'termguicolors' (ceniza sets it on load).
+
+A terminal with true colour support. Without it the ANSI slots apply
+but the accents do not, and the theme is not worth running.
+
+==============================================================================
+3. INSTALLATION                                          *ceniza-installation*
+
+With Neovim's own package manager, |vim.pack|: >lua
+
+    vim.pack.add({ { src = "https://github.com/trfar/ceniza" } })
+    require("ceniza").setup({
+      background = "hard", -- "hard" | "medium" | "soft"
+    })
+    vim.cmd.colorscheme("ceniza")
+<
+With lazy.nvim: >lua
+
+    {
+      "trfar/ceniza",
+      lazy = false,
+      priority = 1000,
+      config = function()
+        require("ceniza").setup({
+          background = "hard", -- "hard" | "medium" | "soft"
+          italic_virtual_text = false,
+        })
+      end,
+    }
+<
+Then either let LazyVim pick it up: >lua
+
+    { "LazyVim/LazyVim", opts = { colorscheme = "ceniza" } }
+<
+or set it yourself: >lua
+
+    vim.cmd.colorscheme("ceniza")
+<
+|ceniza.setup()| is optional. Loading the colorscheme without it applies
+every default below.
+
+==============================================================================
+4. CONFIGURATION                                        *ceniza-configuration*
+
+|ceniza.setup({opts})| takes:
+
+  background          "hard" (default) | "medium" | "soft". The accents
+                      never move, only the ground under them. Switch at
+                      runtime with |:CenizaBackground|.
+  transparent         false (default). Strips Normal, floats and the
+                      statusline; plugin windows follow.
+  dim_inactive        false (default). The window you are not in drops
+                      to bg_deep.
+  italic_virtual_text false (default). Italics on inlay hints, ghost
+                      text, git blame, the dashboard footer.
+  italic_comments     true (default). Italics on comments,
+                      independently of the above.
+  on_colors           function(colors) mutates the palette before
+                      highlights are built.
+  on_highlights       function(highlights, colors) gets the last word.
+
+The two italic switches are independent. Set both to false for no
+italics. `Italic` and `@markup.italic` are outside both, because
+italic is their entire definition.
+
+Example: >lua
+
+    require("ceniza").setup({
+      on_highlights = function(hl, c)
+        hl.Comment = { fg = c.bg5 }
+      end,
+    })
+<
+
+The theme does not set 'guicursor': the cursor shape and blink are
+yours. The 16 ANSI slots are exported as `vim.g.terminal_color_*`, so
+`:terminal` matches.
+
+==============================================================================
+5. COMMANDS                                              *ceniza-commands*
+
+:CenizaBackground [depth]                        *CenizaBackground*
+    Switch the background depth at runtime: hard, medium or soft. With
+    no argument, returns to the default (hard). Unknown depths are
+    rejected with an error and the current depth is kept. Registered
+    by load(), so a bare `colorscheme ceniza` gets the command too.
+
+==============================================================================
+6. DEPTHS                                                *ceniza-depths*
+
+The accents are the identity, so they never move. Only the ground
+under them does, at three depths.
+
+    depth    bg0       L      text    comment  dimmest accent
+    hard     #130f0d   0.173  15.00:1  3.74:1   7.47:1
+    medium   #151211   0.185  14.67:1  3.66:1   7.31:1
+    soft     #1b1816   0.212  13.90:1  3.47:1   6.92:1
+
+`hard` is the default. `medium` bg0 is #151211, a shade warmer and
+darker than the #171717 ChatGPT and OpenWebUI use. `soft` lifts
+toward the greys people keep for years. Every accent and diagnostic
+clears 4.5:1 on every depth; only `comment` is deliberately under AA.
+
+==============================================================================
+7. PALETTE                                               *ceniza-palette*
+
+Ground, shown at `hard` (warm charcoal at every depth):
+
+    bg_deep  #0a0908  L 0.141  floats, sidebars
+    bg0      #130f0d  L 0.173  editor
+    bg1      #1a1613  L 0.204  cursorline
+    bg2      #252019  L 0.247  statusline
+    bg3      #312b26  L 0.294  splits
+    bg4      #413a33  L 0.353  hover
+    bg5      #534a41  L 0.415  float edges
+
+Ink, shared by every depth. Ratios against bg0 at `hard`:
+
+    fg       #ece3d6  15.00:1  body text
+    fg_dim   #aba29a   7.59:1  operators, delimiters
+    comment  #756d63   3.74:1  comments (quiet on purpose)
+    gutter   #504a44   2.18:1  line numbers, inlay
+
+The five accents, in order of lightness:
+
+    flint  236.8°  L 0.814  functions, methods, calls
+    ash     75.5°  L 0.809  properties, fields, params, UI
+    moss   139.6°  L 0.763  every literal value
+    clay    54.0°  L 0.724  keywords, control flow, storage
+    slate  245.4°  L 0.711  types, classes, constructors
+
+flint and slate share a hue and are separated by lightness alone.
+Diagnostics (error, warn, ok, hint, info) carry more chroma than any
+accent. `dusk` fills ANSI slot 5 only; it never touches a token.
+
+==============================================================================
+8. ROLES                                                 *ceniza-roles*
+
+  - One role, one accent. No token depends on bold or italic.
+  - A declared name is not a role. Variables and constant names stay
+    in fg; only the value a constant holds takes an accent.
+  - Punctuation is not a token. Operators, commas and brackets take
+    fg_dim.
+  - Diagnostics are their own family, separate from the accents.
+  - Nothing readable under 4.5:1, with one stated exception:
+    `comment` everywhere.
+
+==============================================================================
+9. THEODORE                                              *ceniza-theodore*
+
+The Theodore theme is generated from the same palette:
+
+    extras/theodore/ceniza.toml        hard (default)
+    extras/theodore/ceniza-medium.toml medium
+    extras/theodore/ceniza-soft.toml   soft
+
+Fetch it with gh into Theodore's themes directory: >sh
+
+    gh api repos/trfar/ceniza/contents/extras/theodore/ceniza.toml \
+      -H "Accept: application/vnd.github.raw+json" \
+      > ~/.config/theodore/themes/ceniza.toml
+<
+Then set `ui.theme = "ceniza"` in the Theodore config. The theme
+picker lists bundled themes only, so a user theme is selected by
+name; the file loads from the themes directory regardless.
+
+Regenerate after a palette change with: >sh
+
+    nvim --headless --noplugin -u NONE -c "set rtp+=." \
+      -c "luafile scripts/extras.lua" -c q
+<
+
+==============================================================================
+10. LUALINE                                              *ceniza-lualine*
+
+lualine picks it up with `options.theme = "ceniza"`, or leave `"auto"`.
+The mode block tracks the semantic family, not the syntax accents.
+
+==============================================================================
+11. EXTENDING                                            *ceniza-extending*
+
+Use |ceniza.setup()|'s `on_colors` and `on_highlights` hooks. The
+palette module itself is `lua/ceniza/palette.lua`: `M.get(depth)`
+returns the full colour table, including the `terminal_*` slots.
+
+==============================================================================
+12. TESTS                                                *ceniza-tests*
+
+    nvim --headless --noplugin -u NONE -c "set rtp+=." -c "luafile test/smoke.lua"
+
+Loads every depth through nvim_set_hl, asserts the switches behave,
+that :CenizaBackground swaps the live ground and rejects junk, that
+the accents never drift between depths, that every published
+contrast ratio is what the code actually measures, that the role map
+lands where this help says, and that every committed file under
+extras/ matches a fresh render of the palette. Exits non-zero on
+failure.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
